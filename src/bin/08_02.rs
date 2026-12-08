@@ -1,12 +1,4 @@
 fn answer(input: String) -> String {
-    enum Step {
-        Seed(String),
-        Step(Box<Extended>, usize),
-    }
-    struct Extended {
-        len: usize,
-        step: Step,
-    }
     let [seed, start, length] = input
         .trim()
         .lines()
@@ -16,42 +8,19 @@ fn answer(input: String) -> String {
         .unwrap();
     let start = start.parse::<usize>().unwrap() + 100000000000000;
     let length = length.parse::<usize>().unwrap();
-    let mut extended = Extended {
-        len: seed.len(),
-        step: Step::Seed(seed.to_string()),
-    };
-    for n in 1.. {
-        if start + length <= extended.len {
-            let password = (0..length)
-                .map(|i| {
-                    let mut i = start - 1 + i;
-                    let mut extended = &extended;
-                    loop {
-                        match &extended.step {
-                            Step::Seed(seed) => return seed.as_bytes()[i] as char,
-                            Step::Step(step, n) => {
-                                i = if i < step.len {
-                                    i
-                                } else {
-                                    2 * n - 2 - (i - step.len)
-                                };
-                                extended = &step;
-                            }
-                        }
-                    }
-                })
-                .collect();
-            while let Step::Step(step, _) = extended.step {
-                extended = *step;
+    let mut indices = (start - 1..).take(length).collect::<Vec<_>>();
+    for n in (1..=(start + length).isqrt() * 2).rev() {
+        let len = seed.len() + n * (n - 1) / 2;
+        for i in &mut indices {
+            while let Some(j) = i.checked_sub(len) {
+                *i = 2 * n - 2 - j;
             }
-            return password;
         }
-        extended = Extended {
-            len: extended.len + n,
-            step: Step::Step(Box::new(extended), n),
-        };
     }
-    panic!()
+    indices
+        .into_iter()
+        .map(|i| seed.as_bytes()[i] as char)
+        .collect()
 }
 
 #[cfg(test)]

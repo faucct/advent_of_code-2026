@@ -6,20 +6,21 @@ fn answer(input: String) -> String {
         .collect::<Vec<_>>()
         .try_into()
         .unwrap();
-    let mut seed = seed.to_string();
     let start = start.parse::<usize>().unwrap();
     let length = length.parse::<usize>().unwrap();
-    for n in 0.. {
-        if start + length <= seed.len() {
-            seed.truncate(start + length - 1);
-            seed.drain(..start - 1);
-            return seed;
-        }
-        for i in (n..=2 * n).rev() {
-            seed.push(seed.as_bytes()[i] as char);
+    let mut indices = (start - 1..).take(length).collect::<Vec<_>>();
+    for n in (1..=(start + length).isqrt() * 2).rev() {
+        let len = seed.len() + n * (n - 1) / 2;
+        for i in &mut indices {
+            while let Some(j) = i.checked_sub(len) {
+                *i = 2 * n - 2 - j;
+            }
         }
     }
-    panic!()
+    indices
+        .into_iter()
+        .map(|i| seed.as_bytes()[i] as char)
+        .collect()
 }
 
 #[cfg(test)]
