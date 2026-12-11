@@ -5,22 +5,26 @@ fn answer(item: i64, input: String) -> usize {
         let instruction = line.trim_prefix("acc = ");
         if let Some((instruction, lesser)) = instruction.split_once(" if acc < ") {
             let lesser = lesser.parse::<i64>().unwrap();
-            for range in prev.drain(..) {
-                {
-                    let range = lesser.max(*range.start())..=*range.end();
-                    if !range.is_empty() {
-                        next.push(range);
-                    }
+            for range in &prev {
+                let range = lesser.max(*range.start())..=*range.end();
+                if !range.is_empty() {
+                    next.push(range);
                 }
-                let range = if let Some(add) = instruction.strip_prefix("acc + ") {
-                    let add = add.parse::<i64>().unwrap();
-                    range.start() - add..=range.end() - add
-                } else if let Some(sub) = instruction.strip_suffix(" - acc") {
-                    let sub = sub.parse::<i64>().unwrap();
-                    sub - *range.end()..=sub - *range.start()
-                } else {
-                    panic!();
-                };
+            }
+            if let Some(add) = instruction.strip_prefix("acc + ") {
+                let add = add.parse::<i64>().unwrap();
+                for range in &mut prev {
+                    *range = range.start() - add..=range.end() - add;
+                }
+            } else if let Some(sub) = instruction.strip_suffix(" - acc") {
+                let sub = sub.parse::<i64>().unwrap();
+                for range in &mut prev {
+                    *range = sub - *range.end()..=sub - *range.start();
+                }
+            } else {
+                panic!();
+            }
+            for range in prev.drain(..) {
                 let range = *range.start()..=(lesser - 1).min(*range.end());
                 if !range.is_empty() {
                     next.push(range);
@@ -28,22 +32,26 @@ fn answer(item: i64, input: String) -> usize {
             }
         } else if let Some((instruction, greater)) = instruction.split_once(" if acc > ") {
             let greater = greater.parse::<i64>().unwrap();
-            for range in prev.drain(..) {
-                {
-                    let range = *range.start()..=greater.min(*range.end());
-                    if !range.is_empty() {
-                        next.push(range);
-                    }
+            for range in &prev {
+                let range = *range.start()..=greater.min(*range.end());
+                if !range.is_empty() {
+                    next.push(range);
                 }
-                let range = if let Some(add) = instruction.strip_prefix("acc + ") {
-                    let add = add.parse::<i64>().unwrap();
-                    range.start() - add..=range.end() - add
-                } else if let Some(sub) = instruction.strip_suffix(" - acc") {
-                    let sub = sub.parse::<i64>().unwrap();
-                    sub - *range.end()..=sub - *range.start()
-                } else {
-                    panic!();
-                };
+            }
+            if let Some(add) = instruction.strip_prefix("acc + ") {
+                let add = add.parse::<i64>().unwrap();
+                for range in &mut prev {
+                    *range = range.start() - add..=range.end() - add;
+                }
+            } else if let Some(sub) = instruction.strip_suffix(" - acc") {
+                let sub = sub.parse::<i64>().unwrap();
+                for range in &mut prev {
+                    *range = sub - *range.end()..=sub - *range.start();
+                }
+            } else {
+                panic!();
+            }
+            for range in prev.drain(..) {
                 let range = (greater + 1).max(*range.start())..=*range.end();
                 if !range.is_empty() {
                     next.push(range);
